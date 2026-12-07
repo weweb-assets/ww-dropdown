@@ -12,6 +12,7 @@
         "features": [
             "Click, hover, or right-click trigger modes",
             "Configurable position (top, right, bottom, left) and alignment (start, center, end)",
+            "Optional auto vertical flip (autoVertical): opens on the opposite vertical side when the configured top/bottom side lacks space in the window",
             "Customizable X and Y offsets in px or %",
             "Optional slide animation with transform origin based on position",
             "Nested dropdown support",
@@ -37,6 +38,12 @@
             "options": ["top", "right", "bottom", "left"],
             "defaultValue": "bottom",
             "responsive": true
+        },
+        {
+            "name": "autoVertical",
+            "description": "Only for position 'top' or 'bottom' (ignored for 'left'/'right'). When true, the configured position stays the preferred side, and the dropdown opens on the opposite vertical side when its content is taller than the space left in the window on the preferred side and the opposite side has more space. Enable it for dropdowns that can sit near the bottom (or top) of the page, a modal, or a scrolling list, e.g. a row actions menu or a select-like menu.",
+            "type": "boolean",
+            "defaultValue": false
         },
         {
             "name": "alignment",
@@ -110,6 +117,7 @@
         "The dropdown is teleported to the app root to avoid overflow clipping from parent containers.",
         "On mobile screen sizes, hover trigger type automatically falls back to click behavior.",
         "The dropdown auto-closes when clicking outside of both the trigger and dropdown areas.",
+        "autoVertical is re-evaluated when the page or a scrollable parent scrolls, the window resizes, or the dropdown content changes height; the vertical offset (offsetY) is not counted in the available space. There is no automatic horizontal flip.",
         "When animated is true, the dropdown uses a slide + scale transition with transform origin based on position and alignment.",
         "Nested dropdowns are supported: clicking inside a child dropdown won't close parent dropdowns.",
         "forceDisplayEditor only affects editor mode preview and has no effect in production.",
@@ -120,6 +128,10 @@
         {
             "description": "A simple click-triggered dropdown menu positioned below the trigger with a button as trigger and a list of items.",
             "example": "{\"triggerType\":\"click\",\"position\":\"bottom\",\"alignment\":\"start\",\"offsetY\":\"8px\",\"animated\":true,\"forceDisplayEditor\":true}"
+        },
+        {
+            "description": "A row actions menu in a list or table that opens below the trigger, and above it when the row is near the bottom of the window.",
+            "example": "{\"triggerType\":\"click\",\"position\":\"bottom\",\"autoVertical\":true,\"alignment\":\"end\",\"offsetY\":\"4px\"}"
         },
         {
             "description": "A hover-triggered dropdown positioned to the right, centered alignment.",
