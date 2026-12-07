@@ -54,6 +54,20 @@ export default {
         tooltip: 'A string that defines the position of the dropdown. Possible values are top, right, bottom, and left.',
       }
     },
+    autoVertical: {
+      type: "OnOff",
+      label: {
+        en: "Auto vertical",
+      },
+      hidden: (content) => content.position !== "top" && content.position !== "bottom",
+      bindable: true,
+      /* wwEditor:start */
+      bindingValidation: {
+        type: "boolean",
+        tooltip: "A boolean that, when true, opens the dropdown on the opposite vertical side when it would overflow the window on the configured side (top or bottom).",
+      },
+      /* wwEditor:end */
+    },
     alignment: {
       label: { en: "Align" },
       type: "TextRadioGroup",

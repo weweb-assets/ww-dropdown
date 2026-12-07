@@ -93,6 +93,16 @@ export default {
     });
 
     const triggerBox = ref({});
+    const dropdownHeight = ref(0);
+    let dropdownResizeObserver = null;
+    watch(dropdownElementRef, (element, previousElement) => {
+      if (previousElement) dropdownResizeObserver?.unobserve(previousElement);
+      if (!element) return;
+      dropdownResizeObserver ??= new ResizeObserver(([entry]) => {
+        dropdownHeight.value = entry.contentRect.height;
+      });
+      dropdownResizeObserver.observe(element);
+    });
     const synchronizeTriggerBox = () => {
       if (!triggerElementRef?.value) return;
       const box = triggerElementRef.value.getBoundingClientRect();
@@ -211,6 +221,7 @@ export default {
 
     onUnmounted(() => {
       stopPositioningDropdown();
+      dropdownResizeObserver?.disconnect();
       clearTimeout(timeoutId.value);
       clearTimeout(unmountTimeoutId);
     });
@@ -237,6 +248,7 @@ export default {
       appDiv,
       synchronizeTriggerBox,
       triggerBox,
+      dropdownHeight,
       isOpened,
       timeoutId,
       isEditing,
@@ -247,9 +259,28 @@ export default {
     };
   },
   computed: {
+    resolvedPosition() {
+      const position = this.content.position;
+      if (
+        !this.content.autoVertical ||
+        (position !== "top" && position !== "bottom")
+      )
+        return position;
+      const spaceAbove = this.triggerBox.top;
+      const spaceBelow =
+        wwLib.getFrontWindow().innerHeight - this.triggerBox.bottom;
+      const [preferredSpace, oppositeSpace] =
+        position === "bottom"
+          ? [spaceBelow, spaceAbove]
+          : [spaceAbove, spaceBelow];
+      return this.dropdownHeight > preferredSpace &&
+        oppositeSpace > preferredSpace
+        ? this.getOppositeSide(position)
+        : position;
+    },
     style() {
       const style = {};
-      const position = this.content.position;
+      const position = this.resolvedPosition;
       const alignment = this.content.alignment;
 
       const offsetX =
