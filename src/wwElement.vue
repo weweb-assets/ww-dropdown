@@ -135,6 +135,7 @@ export default {
 
     const isOpened = ref(false);
     const isDisplayed = computed(() => {
+      if (props.content.disabled) return false;
       return (
         isOpened.value || (isEditing.value && Boolean(forceOpenInEditor.value))
       );
@@ -251,6 +252,23 @@ export default {
       clearTimeout(timeoutId.value);
       clearTimeout(unmountTimeoutId);
     });
+
+    watch(
+      () => props.content?.disabled,
+      (disabled) => {
+        if (!disabled) return;
+        isOpened.value = false;
+        clearTimeout(timeoutId.value);
+        /* wwEditor:start */
+        if (forceOpenInEditor.value) {
+          emit("update:sidepanel-content", {
+            path: "forceOpenInEditor",
+            value: false,
+          });
+        }
+        /* wwEditor:end */
+      }
+    );
 
     watch(
       () => props.content.triggerType,
@@ -399,7 +417,7 @@ export default {
   methods: {
     /* wwEditor:start */
     toggleForceOpenInEditor() {
-      if (!this.isEditing) return;
+      if (!this.isEditing || this.content.disabled) return;
       const shouldOpen = !this.isDisplayed;
       if (!shouldOpen) this.closeDropdown();
       this.$emit("update:sidepanel-content", {
