@@ -417,7 +417,14 @@ export default {
   methods: {
     /* wwEditor:start */
     toggleForceOpenInEditor() {
-      if (!this.isEditing || this.content.disabled) return;
+      if (!this.isEditing) return;
+      if (this.content.disabled) {
+        wwLib.wwNotification.open({
+          text: "The dropdown can't be opened in the editor because it's disabled.",
+          duration: 3000,
+        });
+        return;
+      }
       const shouldOpen = !this.isDisplayed;
       if (!shouldOpen) this.closeDropdown();
       this.$emit("update:sidepanel-content", {
